@@ -1,0 +1,137 @@
+GENETHREAD: LAUNCH INSTRUCTIONS
+===============================
+
+Requirements: Python 3.12+ (built with 3.13), Node.js 20+ (built with 22), Git.
+Two terminals are needed: one for the backend (Django API) and one for the frontend (React/Vite).
+Commands below are for Windows PowerShell, run from the project root (C:\GeneThread).
+
+
+-------------------------------------------------------------------------------
+FIRST-TIME SETUP (once)
+-------------------------------------------------------------------------------
+
+Backend terminal:
+    cd backend
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    pip install -r ..\requirements.txt
+    python manage.py migrate
+    python manage.py seed_demo
+    python manage.py seed_cases
+
+  Run the seeds in this order. Each one is safe to re-run: it only adds what is
+  missing, and it produces the same data every time.
+
+  seed_demo (about 15-60 seconds)
+    - Creates the dev accounts (see DEVELOPMENT / TESTER ACCOUNTS below).
+    - Creates the original SYNTHETIC demo records: cases 10366, 100203, 103106
+      and 104420, sequences 1030, 1033, 4324 and 4325, Trees 45 and 46, case
+      notes, and Spreads 205 and 206.
+    - Registers the HG002 sample genome (Dev\sample data\hg002v1.2.fasta) and
+      indexes it. Indexing the ~6 GB FASTA is most of the run time. Use
+      "python manage.py seed_demo --skip-sample-index" to skip that step for now.
+
+  seed_cases (about 15 seconds)
+    - Adds 50 more SYNTHETIC cases. Each has a PDF case file and 1-5 sequences,
+      with CODIS Specimen IDs assigned automatically.
+    - About 60% of the cases get a family tree, 70% get notes and 30% get a spread.
+    - Unidentified remains are recorded as John Doe / Jane Doe.
+    - "--cases N" adds a different number of cases.
+
+  seed_comparisons (runs automatically at the end of both seeds above)
+    - Gives every synthetic sequence an STR marker profile (CODIS 20 core loci +
+      Amelogenin) simulated down its family tree, so relatives share alleles.
+    - Creates demo comparisons, which are under Sequence Library > Comparisons.
+    - Can also be run on its own: python manage.py seed_comparisons
+
+  All seeded people, agencies and DNA are fictional and marked synthetic. The
+  sequences are random bases, not human DNA. HG002 is real public reference
+  data and has no STR profile.
+
+  Not seeded: records added by hand after setup are not recreated by the seeds,
+  e.g. the HG002 excerpt (Dev\sample data\hg002_excerpt.fasta, upload it with
+  Sequence Library > Upload Sequence) and the extra Barringer-Mullins records in
+  Spread 206.
+
+Frontend terminal:
+    cd frontend
+    npm install
+
+
+-------------------------------------------------------------------------------
+RUNNING THE APP (every time)
+-------------------------------------------------------------------------------
+
+Terminal 1, BACKEND (API on http://127.0.0.1:8000):
+    cd backend
+    .\.venv\Scripts\Activate.ps1
+    python manage.py runserver 127.0.0.1:8000
+
+Terminal 2, FRONTEND (app on http://localhost:5173):
+    cd frontend
+    npm run dev
+
+Then open http://localhost:5173 in a browser.
+(The frontend proxies /api and /admin to the backend, so always use port 5173.)
+
+
+-------------------------------------------------------------------------------
+DEVELOPMENT / TESTER ACCOUNTS
+-------------------------------------------------------------------------------
+
+    Username   Password          Role
+    --------   ---------------   ------------------------------------------------
+    rachel     GeneThread!2026   Site Manager: universal permissions, backend
+                                 admin ("Admin Login" in footer)
+    analyst    GeneThread!2026   User: works with content, edits own records,
+                                 cannot delete or change backend
+
+  Log in at http://localhost:5173 with the username and password above.
+
+Change these passwords before anyone else uses the system:
+    python manage.py changepassword rachel
+Create more accounts in Admin Login > Users (set Role = User or Site Manager), or:
+    python manage.py createsuperuser        (creates a Site Manager)
+
+
+-------------------------------------------------------------------------------
+USEFUL COMMANDS (backend terminal, venv active)
+-------------------------------------------------------------------------------
+
+    python -m pytest                     run the backend test suite
+    python manage.py verify_audit_chain  check the tamper-evident audit log
+    python manage.py seed_demo           dev accounts, original demo records, HG002
+                                         (safe to re-run; only adds missing data)
+    python manage.py seed_cases          adds 50 more SYNTHETIC cases with sequences, and some
+                                         trees, notes and spreads (safe to re-run; --cases N)
+    python manage.py seed_comparisons    synthetic STR profiles + demo comparisons
+                                         (runs automatically after seed_demo / seed_cases)
+    python manage.py purge_archive       purge archived items older than 30 days now
+                                         (also happens automatically, at most hourly)
+
+Frontend terminal:
+    npm run build                        type-check + production build
+
+
+-------------------------------------------------------------------------------
+OPTIONAL: PRODUCTION-SHAPED STACK (PostgreSQL + Redis + Celery worker)
+-------------------------------------------------------------------------------
+
+The defaults (SQLite + in-process background jobs) need no extra services.
+To run the stack described in Tech_specs.md instead:
+
+  1. Start Docker Desktop, then from the project root:
+         docker compose up -d
+  2. Copy backend\.env.example to backend\.env and uncomment DATABASE_URL and
+     the CELERY_* lines.
+  3. Backend terminal:
+         python manage.py migrate
+         python manage.py seed_demo
+         python manage.py seed_cases
+  4. Terminal 3, WORKER (background indexing jobs):
+         cd backend
+         .\.venv\Scripts\Activate.ps1
+         celery -A genethread worker -P solo -l info
+     (-P solo is required on Windows.)
+     Optional Terminal 4, SCHEDULER (daily archive purge):
+         celery -A genethread beat -l info

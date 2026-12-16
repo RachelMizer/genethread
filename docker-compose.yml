@@ -1,0 +1,18 @@
+# Optional production-shaped services for development (Tech_specs.md section 4).
+# GeneThread runs without these (SQLite + in-process jobs). To use them:
+#   docker compose up -d
+#   then set DATABASE_URL / CELERY_* in backend/.env (see backend/.env.example)
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: genethread
+      POSTGRES_USER: genethread
+      POSTGRES_PASSWORD: genethread
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+volumes:
+  pgdata:

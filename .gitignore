@@ -1,0 +1,25 @@
+# Project resources: kept local, never committed
+/dev/
+/Dev/
+
+# Python
+__pycache__/
+*.py[cod]
+backend/.venv/
+.venv/
+backend/.env
+.env
+backend/db.sqlite3
+backend/db.sqlite3-*
+backend/private_media/
+backend/staticfiles/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log

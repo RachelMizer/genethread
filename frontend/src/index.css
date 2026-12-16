@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Times Sans Serif";
+  src: url("/fonts/TimesSansSerif.ttf") format("truetype");
+  font-display: swap;
+}
+
+@theme {
+  --font-header: "Times Sans Serif", "Optima", "Candara", "Segoe UI", sans-serif;
+  --font-body: Verdana, Geneva, Tahoma, sans-serif;
+  --font-mono: "Consolas", "Courier New", monospace;
+
+  /* Brand (branding_guide.png) */
+  --color-gt-gray: #515151;
+  --color-gt-purple: #764095;
+  --color-gt-blue: #005fa9;
+  --color-gt-red: #9a001c;
+
+  /* Layout (mockups) */
+  --color-gt-sky: #bfd7e9;
+  --color-gt-footer: #678eac;
+  --color-gt-lilac: #dbd6de;
+  --color-gt-line: #515151;
+
+  /* Record tiles */
+  --color-tile-case: #f4eaea;
+  --color-tile-case-text: #a33f3f;
+  --color-tile-seq: #e5eff6;
+  --color-tile-tree: #ededed;
+  --color-tile-note: #dcdcdc;
+  --color-tile-spread: #f1ecf4;
+  --color-tile-cmp: #e4eef3;
+  --color-tile-cmp-text: #5b3a73;
+
+  /* Spread tabs */
+  --color-tab-seq: #7596b0;
+  --color-tab-seq-active: #005fa9;
+  --color-tab-case: #d0a9a9;
+  --color-tab-case-active: #b06a6a;
+  --color-tab-note: #a3a3a3;
+  --color-tab-note-active: #6e6e6e;
+  --color-tab-tree: #eaeaea;
+  --color-tab-tree-active: #c4c4c4;
+  --color-tab-cmp: #a48bb5;
+  --color-tab-cmp-active: #764095;
+
+  /* Family tree */
+  --color-female: #ffd5d5;
+  --color-female-text: #ba7676;
+  --color-male: #d1ebff;
+  --color-male-text: #5d86a6;
+}
+
+@layer base {
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-gt-gray);
+  background: var(--color-gt-sky);
+  font-size: 14px;
+}
+
+/* Site-wide: no link is underlined. */
+a, a:hover, a:visited { text-decoration: none; color: inherit; }
+
+button { cursor: pointer; font: inherit; }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--color-gt-blue); outline-offset: 2px; }
+}
+
+@layer components {
+.font-header { font-family: var(--font-header); }
+.hdr { font-family: var(--font-header); text-transform: uppercase; letter-spacing: 0.08em; }
+.link-caps { text-transform: uppercase; letter-spacing: 0.08em; }
+
+.field {
+  border: 1px solid #8c8c8c;
+  background: white;
+  padding: 4px 8px;
+  border-radius: 2px;
+  outline: none;
+}
+.field:focus { border-color: var(--color-gt-blue); box-shadow: 0 0 0 2px #005fa933; }
+
+}
+
+/* Rich note editor */
+.note-prose { font-family: var(--font-body); line-height: 1.6; }
+.note-prose:focus { outline: none; }
+.note-prose h1 { font-family: var(--font-header); font-size: 1.9rem; margin: 0.6em 0 0.3em; text-transform: uppercase; }
+.note-prose h2 { font-family: var(--font-header); font-size: 1.45rem; margin: 0.8em 0 0.2em; }
+.note-prose h3 { font-family: var(--font-header); font-size: 1.2rem; margin: 0.8em 0 0.2em; }
+.note-prose p { margin: 0.5em 0; }
+.note-prose ul { list-style: disc; padding-left: 1.6em; }
+.note-prose ol { list-style: decimal; padding-left: 1.6em; }
+.note-prose blockquote { border-left: 3px solid var(--color-gt-lilac); padding-left: 0.8em; color: #6b6b6b; font-style: italic; }
+.note-prose code { background: #f1f1f1; padding: 0 3px; font-family: var(--font-mono); }
+.note-prose pre { background: #f4f4f4; padding: 0.7em; font-family: var(--font-mono); overflow-x: auto; }
+.note-prose hr { border: none; border-top: 1px solid #ccc; margin: 1em 0; }
+.note-prose a { color: var(--color-gt-blue); }
+
+/* React Flow: keep brand fonts */
+.react-flow { font-family: var(--font-body); }
+.react-flow__edge-textbg { fill: #ffffff; }
+
+@media print {
+  .no-print { display: none !important; }
+}
