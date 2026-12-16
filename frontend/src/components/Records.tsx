@@ -1,32 +1,39 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { Dna, FileText, FolderOpen, GitCompareArrows, Layers, Network, Search, type LucideIcon } from 'lucide-react'
 import { useApi, useDebounced } from '../lib/hooks'
 import type { Kind, RecordRef } from '../lib/types'
 import { fmtDate, recordPath } from '../lib/format'
 import { Modal, Spinner } from './ui'
 
-const tileStyle: Record<Kind, { bg: string; text: string; border?: string }> = {
-  case: { bg: 'bg-tile-case', text: 'text-tile-case-text' },
-  sequence: { bg: 'bg-tile-seq', text: 'text-gt-blue' },
-  tree: { bg: 'bg-tile-tree', text: 'text-gt-gray' },
-  note: { bg: 'bg-tile-note', text: 'text-[#222]' },
-  spread: { bg: 'bg-tile-spread', text: 'text-gt-purple' },
-  comparison: { bg: 'bg-tile-cmp', text: 'text-tile-cmp-text' },
+const tileStyle: Record<Kind, { bg: string; text: string; accent: string; Icon: LucideIcon }> = {
+  case: { bg: 'bg-tile-case', text: 'text-tile-case-text', accent: 'border-l-tile-case-text', Icon: FolderOpen },
+  sequence: { bg: 'bg-tile-seq', text: 'text-gt-blue', accent: 'border-l-gt-blue', Icon: Dna },
+  tree: { bg: 'bg-tile-tree', text: 'text-gt-gray', accent: 'border-l-gt-gray', Icon: Network },
+  note: { bg: 'bg-tile-note', text: 'text-[#222]', accent: 'border-l-[#6e6e6e]', Icon: FileText },
+  spread: { bg: 'bg-tile-spread', text: 'text-gt-purple', accent: 'border-l-gt-purple', Icon: Layers },
+  comparison: { bg: 'bg-tile-cmp', text: 'text-tile-cmp-text', accent: 'border-l-tile-cmp-text', Icon: GitCompareArrows },
 }
 
 export function Tile({ r, onOpen }: { r: RecordRef; onOpen?: (r: RecordRef) => void }) {
   const s = tileStyle[r.kind]
+  const { Icon } = s
   const inner = (
     <>
-      <div className={`font-bold link-caps text-[15.5px] ${s.text}`}>{r.label}</div>
-      <div className="pl-3 text-[16px] text-gt-gray truncate">{r.title || '—'}</div>
-      <div className="pl-3 text-[13px] italic text-gt-gray/90 tracking-wide">
+      {/* Oversized watermark icon, bottom-right */}
+      <Icon aria-hidden="true" strokeWidth={1.25}
+        className={`pointer-events-none absolute -right-3 -bottom-4 w-[78px] h-[78px] ${s.text} opacity-[0.09] transition-transform duration-300 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6`} />
+      <div className={`relative flex items-center gap-1.5 font-bold link-caps text-[15.5px] ${s.text}`}>
+        <Icon aria-hidden="true" className="w-4 h-4 shrink-0" />
+        <span className="truncate">{r.label}</span>
+      </div>
+      <div className="relative pl-3 text-[16px] text-gt-gray truncate">{r.title || '—'}</div>
+      <div className="relative pl-3 text-[13px] italic text-gt-gray/90 tracking-wide truncate">
         {r.accessed_at ? `Accessed ${fmtDate(r.accessed_at)}` : r.updated_at ? `Updated ${fmtDate(r.updated_at)}` : r.subtitle}
       </div>
     </>
   )
-  const cls = `block ${s.bg} px-3 py-2 w-full h-[87px] border border-transparent hover:border-gt-gray transition-colors text-left overflow-hidden`
+  const cls = `group relative block ${s.bg} bg-linear-to-br from-white/70 via-white/10 to-transparent px-3 py-2 w-full h-[87px] border-l-4 ${s.accent} rounded-r-sm shadow-sm ring-1 ring-black/5 hover:shadow-md hover:ring-black/15 motion-safe:hover:-translate-y-0.5 transition-all duration-200 text-left overflow-hidden`
   return onOpen
     ? <button className={cls} onClick={() => onOpen(r)}>{inner}</button>
     : <Link className={cls} to={recordPath(r.kind, r.id)}>{inner}</Link>
