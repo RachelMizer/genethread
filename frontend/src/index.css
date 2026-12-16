@@ -30,8 +30,9 @@
   --color-tile-tree: #ededed;
   --color-tile-note: #dcdcdc;
   --color-tile-spread: #f1ecf4;
-  --color-tile-cmp: #e4eef3;
-  --color-tile-cmp-text: #5b3a73;
+  /* Comparisons: the spread purple family, a shade lighter */
+  --color-tile-cmp: #f7f3f9;
+  --color-tile-cmp-text: #8a58a6;
 
   /* Spread tabs */
   --color-tab-seq: #7596b0;
@@ -42,8 +43,8 @@
   --color-tab-note-active: #6e6e6e;
   --color-tab-tree: #eaeaea;
   --color-tab-tree-active: #c4c4c4;
-  --color-tab-cmp: #a48bb5;
-  --color-tab-cmp-active: #764095;
+  --color-tab-cmp: #b29dc2;
+  --color-tab-cmp-active: #8a58a6;
 
   /* Family tree */
   --color-female: #ffd5d5;
