@@ -13,15 +13,16 @@ function SideSection({ icon, to, label, subs }: {
         to={to}
         end
         className={({ isActive }) =>
-          `inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded transition-colors link-caps font-bold text-[15px] text-gt-purple/85 hover:bg-tile-spread hover:text-gt-purple ${isActive ? 'bg-tile-spread text-gt-purple' : ''}`
+          `inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded transition-colors link-caps font-bold text-[15px] text-gt-purple/85 hover:bg-tile-spread hover:text-gt-purple ${isActive ? 'bg-tile-spread text-gt-purple' : ''}`
         }
       >
         <span aria-hidden className="opacity-70">{icon}</span>
-        <span>{label}</span>
+        {/* tight leading so a wrapped label reads as one link */}
+        <span className="leading-[1.1]">{label}</span>
       </NavLink>
       {subs.map((s) => (
         <Link key={s.to} to={s.to}
-          className="block mx-auto w-fit px-2 py-0.5 rounded link-caps text-[13px] text-gt-gray hover:bg-gt-sky/50 hover:text-gt-blue transition-colors">
+          className="block mx-auto w-fit px-2 py-1 rounded link-caps text-[13px] leading-[1.15] text-gt-gray hover:bg-gt-sky/50 hover:text-gt-blue transition-colors">
           + {s.label}
         </Link>
       ))}
