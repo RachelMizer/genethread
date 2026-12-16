@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Search } from 'lucide-react'
 import { useApi, useDebounced } from '../lib/hooks'
 import type { Kind, RecordRef } from '../lib/types'
 import { recordPath } from '../lib/format'
@@ -21,7 +22,7 @@ export default function Dashboard() {
     <div className="px-8 py-6">
       <RecentTiles />
       <div className="flex items-center gap-2 mt-11 max-w-[1210px] pl-6">
-        <label htmlFor="db-search" className="hdr text-gt-blue text-[20px] whitespace-nowrap">Search database:</label>
+        <label htmlFor="db-search" className="hdr text-gt-blue text-[20px] whitespace-nowrap flex items-center gap-1.5"><Search className="w-5 h-5 shrink-0" aria-hidden="true" />Search database:</label>
         <input id="db-search" className="field flex-1 !py-1" value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Case number, sequence ID, tree ID, spread ID, last name, first name…" />
       </div>

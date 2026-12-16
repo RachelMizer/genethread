@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Search } from 'lucide-react'
 import { useApi, useDebounced } from '../lib/hooks'
 import type { Kind, RecordRef } from '../lib/types'
 import { fmtDate, recordPath } from '../lib/format'
@@ -69,7 +70,7 @@ export function SearchableList<T extends { id: string }>({ endpoint, placeholder
   return (
     <section className="max-w-[1190px] mt-8">
       <div className="flex items-center gap-3 mb-3">
-        <label htmlFor={`search-${endpoint}`} className="hdr text-gt-blue text-[18px] whitespace-nowrap">{label}</label>
+        <label htmlFor={`search-${endpoint}`} className="hdr text-gt-blue text-[18px] whitespace-nowrap flex items-center gap-1.5"><Search className="w-[18px] h-[18px] shrink-0" aria-hidden="true" />{label}</label>
         <input id={`search-${endpoint}`} className="field flex-1" placeholder={placeholder} value={q}
           onChange={(e) => setQ(e.target.value)} />
       </div>
